@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rottenman">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<title>Rottenman</title>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #161616;
+  --surface2: #1e1e1e;
+  --surface3: #262626;
+  --border: rgba(255,255,255,0.08);
+  --border-hi: rgba(255,255,255,0.16);
+  --text: #f2f2f7;
+  --text2: #aeaeb2;
+  --text3: #636366;
+  --red: #ff3b30;
+  --red-dim: rgba(255,59,48,0.12);
+  --red-soft: rgba(255,59,48,0.08);
+  --green: #30d158;
+  --green-dim: rgba(48,209,88,0.12);
+  --amber: #ff9f0a;
+  --amber-dim: rgba(255,159,10,0.12);
+  --purple: #bf5af2;
+  --purple-dim: rgba(191,90,242,0.12);
+  --blue: #0a84ff;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --mono: 'SF Mono', 'Courier New', monospace;
+  --tab-h: 83px;
+  --header-h: 96px;
+  --safe-top: env(safe-area-inset-top, 44px);
+  --safe-bottom: env(safe-area-inset-bottom, 34px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: none;
+}
+
+/* ── STATUS BAR SPACER ── */
+.status-spacer {
+  height: var(--safe-top);
+  background: var(--bg);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+}
+
+/* ── HEADER ── */
+.app-header {
+  position: fixed;
+  top: var(--safe-top);
+  left: 0; right: 0;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.5px solid var(--border);
+  z-index: 100;
+  padding: 12px 20px 10px;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {}
+
+.app-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 1px;
+  font-family: var(--mono);
+}
+
+.app-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.progress-pill {
+  background: var(--surface2);
+  border: 0.5px solid var(--border-hi);
+  border-radius: 20px;
+  padding: 6px 14px;
+  text-align: center;
+}
+
+.progress-num {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--red);
+  font-family: var(--mono);
+  line-height: 1;
+}
+
+.progress-sub {
+  font-size: 9px;
+  color: var(--text3);
+  margin-top: 1px;
+  letter-spacing: 0.05em;
+}
+
+.progress-track {
+  height: 2px;
+  background: var(--surface3);
+  border-radius: 1px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--red);
+  border-radius: 1px;
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  position: fixed;
+  top: 0;
+  left: 0; right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: calc(var(--safe-top) + 96px);
+  padding-bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+/* ── TAB CONTENT ── */
+.tab-page { display: none; padding: 16px 16px 0; }
+.tab-page.active { display: block; }
+
+/* ── SECTION HEADER ── */
+.section-header {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.section-sub {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* ── WEEK DIVIDER ── */
+.week-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 10px;
+}
+
+.week-divider-line {
+  flex: 1;
+  height: 0.5px;
+  background: var(--border);
+}
+
+.week-divider-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+/* ── TASK CARD ── */
+.task-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+
+.task-card.done { opacity: 0.45; }
+
+.task-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.task-main:active { background: var(--surface2); }
+
+.check-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-hi);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  background: transparent;
+}
+
+.task-card.done .check-circle {
+  background: var(--green);
+  border-color: var(--green);
+  transform: scale(1.05);
+}
+
+.check-icon {
+  font-size: 13px;
+  color: white;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.task-card.done .check-icon { opacity: 1; }
+
+.task-content { flex: 1; min-width: 0; }
+
+.task-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.task-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.task-card.done .task-name {
+  text-decoration: line-through;
+  color: var(--text3);
+}
+
+.type-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+
+.badge-reel { background: var(--purple-dim); color: var(--purple); }
+.badge-post { background: var(--amber-dim); color: var(--amber); }
+.badge-story { background: var(--green-dim); color: var(--green); }
+.badge-bts { background: var(--red-dim); color: var(--red); }
+.badge-setup { background: var(--surface3); color: var(--text3); }
+.badge-action { background: rgba(10,132,255,0.12); color: var(--blue); }
+
+.task-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.app-tags {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.app-tag {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 7px;
+  background: var(--surface3);
+  border-radius: 5px;
+  color: var(--text3);
+}
+
+/* ── EXPAND BUTTON ── */
+.expand-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: var(--surface2);
+  border-top: 0.5px solid var(--border);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 500;
+  -webkit-user-select: none;
+  user-select: none;
+  width: 100%;
+  text-align: left;
+}
+
+.expand-btn:active { background: var(--surface3); }
+
+.expand-arrow {
+  font-size: 10px;
+  transition: transform 0.2s;
+  display: inline-block;
+}
+
+.expand-btn.open .expand-arrow { transform: rotate(90deg); }
+
+/* ── DETAIL PANEL ── */
+.detail-panel {
+  display: none;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-top: 0.5px solid var(--border);
+}
+
+.detail-panel.open { display: block; }
+
+.detail-panel p, .detail-panel div {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+
+.detail-panel p:last-child, .detail-panel div:last-child { margin-bottom: 0; }
+
+.detail-panel strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.detail-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+  font-family: var(--mono);
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
+
+.detail-section-label:first-child { margin-top: 0; }
+
+.caption-box {
+  background: var(--surface);
+  border: 0.5px solid var(--border-hi);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: #ccc;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  margin: 6px 0;
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--surface3);
+  border: 0.5px solid var(--border-hi);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 10px;
+  color: var(--blue);
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 600;
+}
+
+.copy-btn:active { opacity: 0.6; }
+
+.step-list {
+  counter-reset: steps;
+  padding: 0;
+  list-style: none;
+}
+
+.step-list li {
+  counter-increment: steps;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.step-list li::before {
+  content: counter(steps);
+  background: var(--red-dim);
+  color: var(--red);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-family: var(--mono);
+}
+
+/* ── BOTTOM TAB BAR ── */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  height: calc(var(--tab-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  z-index: 100;
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  gap: 4px;
+  -webkit-user-select: none;
+  user-select: none;
+  position: relative;
+  transition: opacity 0.1s;
+}
+
+.tab-btn:active { opacity: 0.6; }
+
+.tab-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.tab-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text3);
+  letter-spacing: -0.01em;
+  transition: color 0.15s;
+}
+
+.tab-btn.active .tab-label { color: var(--red); }
+
+.tab-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--red);
+  position: absolute;
+  top: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.tab-btn.active .tab-dot { opacity: 1; }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  background: var(--surface);
+  border: 0.5px solid var(--border-hi);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: none;
+}
+
+.install-banner.visible { display: block; }
+
+.install-banner-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.install-steps {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+.install-steps span {
+  display: inline-block;
+  background: var(--surface3);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  margin: 0 1px;
+}
+
+.dismiss-btn {
+  margin-top: 10px;
+  background: var(--red-dim);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--red);
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font);
+  width: 100%;
+}
+
+/* ── APP CARDS (Tools tab) ── */
+.tools-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 16px 4px 8px;
+}
+
+.tool-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tool-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.tool-info { flex: 1; min-width: 0; }
+
+.tool-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.tool-cost {
+  font-size: 11px;
+  font-family: var(--mono);
+  margin-bottom: 4px;
+}
+
+.cost-free { color: var(--green); }
+.cost-paid { color: var(--amber); }
+
+.tool-desc {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* ── PHASE OVERVIEW ── */
+.phase-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 8px;
+}
+
+.phase-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.phase-num {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--mono);
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.08em;
+}
+
+.pn-1 { background: var(--purple-dim); color: var(--purple); }
+.pn-2 { background: var(--amber-dim); color: var(--amber); }
+.pn-3 { background: var(--red-dim); color: var(--red); }
+.pn-4 { background: var(--green-dim); color: var(--green); }
+
+.phase-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.phase-card-weeks {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-left: auto;
+}
+
+.phase-card-body {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.phase-goal {
+  font-size: 12px;
+  color: var(--text3);
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--mono);
+}
+
+/* ── FILTER PILLS ── */
+.filter-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 0.5px solid var(--border-hi);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text2);
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.15s;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.filter-pill.active {
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.task-card.just-checked { animation: pop 0.2s ease; }
+
+@keyframes slideup {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tab-page.active { animation: slideup 0.2s ease; }
+</style>
+</head>
+<body>
+
+<div class="status-spacer"></div>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="header-left">
+      <div class="app-eyebrow">▮ Rottenman</div>
+      <div class="app-title">EP Launch</div>
+    </div>
+    <div class="progress-pill">
+      <div class="progress-num" id="prog-num">0/0</div>
+      <div class="progress-sub">ERLEDIGT</div>
+    </div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+</header>
+
+<div class="scroll-area" id="scroll-area">
+
+  <!-- ═══ TAB: ÜBERSICHT ═══ -->
+  <div class="tab-page active" id="page-overview">
+    <div class="section-header">
+      <div class="section-title">Übersicht</div>
+      <div class="section-sub">4 Phasen von heute bis zum EP-Release</div>
+    </div>
+
+    <div class="install-banner" id="install-banner">
+      <div class="install-banner-title">📲 Zum Homescreen hinzufügen</div>
+      <div class="install-steps">
+        Tippe auf <span>Teilen</span> → <span>Zum Home-Bildschirm</span> → <span>Hinzufügen</span><br>
+        Dann läuft die App offline wie eine native App.
+      </div>
+      <button class="dismiss-btn" onclick="dismissBanner()">Verstanden</button>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-num pn-1">PHASE 1</span>
+        <span class="phase-card-title">Warmup & Presence</span>
+        <span class="phase-card-weeks">Wo. 1–4</span>
+      </div>
+      <div class="phase-card-body">Profil aufbauen, ersten Sound teilen, Community aufwecken. Noch kein Song-Spoiler — erst Atmosphäre und Gesicht zeigen.</div>
+      <div class="phase-goal">Ziel: Grundpräsenz + 200–500 echte Follower</div>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-num pn-2">PHASE 2</span>
+        <span class="phase-card-title">Pre-Production Hype</span>
+        <span class="phase-card-weeks">Wo. 5–10</span>
+      </div>
+      <div class="phase-card-body">Produktion beginnt → BTS-Content entsteht natürlich. Studio-Snippets, Songwriting-Clips, Gear-Posts. Erste Teaser.</div>
+      <div class="phase-goal">Ziel: Engagement aufbauen, Vorfreude erzeugen</div>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-num pn-3">PHASE 3</span>
+        <span class="phase-card-title">Release Countdown</span>
+        <span class="phase-card-weeks">Wo. 11–14</span>
+      </div>
+      <div class="phase-card-body">1 Song als Single vorab. Countdown-Stories. Artwork-Reveal. Pressefotos. Kooperationen mit anderen Bands ansprechen.</div>
+      <div class="phase-goal">Ziel: Buzz erzeugen, Streams & Saves</div>
+    </div>
+
+    <div class="phase-card">
+      <div class="phase-card-header">
+        <span class="phase-num pn-4">PHASE 4</span>
+        <span class="phase-card-title">EP-Release & Danach</span>
+        <span class="phase-card-weeks">Wo. 15–20</span>
+      </div>
+      <div class="phase-card-body">EP ist draußen → Vollgas. Reels zu jedem Song, Fan-Reposts, Live-Ankündigungen, Behind-the-Lyrics Content.</div>
+      <div class="phase-goal">Ziel: Maximale Reichweite, Konzert-/Merch-Interesse</div>
+    </div>
+
+    <div class="week-divider" style="margin-top:24px">
+      <div class="week-divider-line"></div>
+      <span class="week-divider-label">Posting-Rhythmus</span>
+      <div class="week-divider-line"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:14px;text-align:center">
+        <div style="font-size:26px;font-weight:700;color:var(--red);font-family:var(--mono);line-height:1">4–5×</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Posts / Woche</div>
+      </div>
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:14px;text-align:center">
+        <div style="font-size:26px;font-weight:700;color:var(--red);font-family:var(--mono);line-height:1">1–2×</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Reels / Woche</div>
+      </div>
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:14px;text-align:center">
+        <div style="font-size:26px;font-weight:700;color:var(--red);font-family:var(--mono);line-height:1">tägl.</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Stories</div>
+      </div>
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:14px;text-align:center">
+        <div style="font-size:26px;font-weight:700;color:var(--red);font-family:var(--mono);line-height:1">Mo–Do</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Beste Tage</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB: SETUP ═══ -->
+  <div class="tab-page" id="page-setup">
+    <div class="section-header">
+      <div class="section-title">Setup</div>
+      <div class="section-sub">Einmalige Vorbereitungen — Basis für alles andere</div>
+    </div>
+    <div id="tasks-setup"></div>
+  </div>
+
+  <!-- ═══ TAB: CONTENT ═══ -->
+  <div class="tab-page" id="page-content">
+    <div class="section-header">
+      <div class="section-title">Content</div>
+      <div class="section-sub">Alle Posts, Reels & Stories — Woche für Woche</div>
+    </div>
+
+    <div class="filter-row" id="filter-row">
+      <button class="filter-pill active" onclick="filterContent(this,'all')">Alle</button>
+      <button class="filter-pill" onclick="filterContent(this,'reel')">Reels</button>
+      <button class="filter-pill" onclick="filterContent(this,'post')">Posts</button>
+      <button class="filter-pill" onclick="filterContent(this,'story')">Stories</button>
+      <button class="filter-pill" onclick="filterContent(this,'bts')">BTS</button>
+    </div>
+
+    <div id="tasks-content"></div>
+  </div>
+
+  <!-- ═══ TAB: TOOLS ═══ -->
+  <div class="tab-page" id="page-tools">
+    <div class="section-header">
+      <div class="section-title">Apps & Tools</div>
+      <div class="section-sub">Alles was ihr braucht — fast alles kostenlos</div>
+    </div>
+    <div id="tools-list"></div>
+  </div>
+
+</div>
+
+<!-- ═══ BOTTOM TAB BAR ═══ -->
+<nav class="tab-bar">
+  <button class="tab-btn active" onclick="showPage('overview', this)" id="btn-overview">
+    <div class="tab-dot"></div>
+    <div class="tab-icon">⚡</div>
+    <div class="tab-label">Übersicht</div>
+  </button>
+  <button class="tab-btn" onclick="showPage('setup', this)" id="btn-setup">
+    <div class="tab-dot"></div>
+    <div class="tab-icon">⚙️</div>
+    <div class="tab-label">Setup</div>
+  </button>
+  <button class="tab-btn" onclick="showPage('content', this)" id="btn-content">
+    <div class="tab-dot"></div>
+    <div class="tab-icon">🎬</div>
+    <div class="tab-label">Content</div>
+  </button>
+  <button class="tab-btn" onclick="showPage('tools', this)" id="btn-tools">
+    <div class="tab-dot"></div>
+    <div class="tab-icon">🛠</div>
+    <div class="tab-label">Tools</div>
+  </button>
+</nav>
+
+<script>
+// ═══════════ DATA ═══════════
+
+const setupTasks = [
+  {
+    id:'s1', type:'setup', name:'Instagram auf Business-Account umstellen',
+    desc:'Einstellungen → Konto → Zu professionellem Konto wechseln → Musiker/Band',
+    apps:['Instagram'],
+    detail: {
+      sections: [
+        { label:'Warum?', text:'Business-Account gibt dir Zugriff auf Instagram Insights (Reichweite, Saves, Profilbesuche), Creator Studio und Link in Stories ab 0 Followern.' },
+        { label:'Schritte', steps:['Instagram → Profil → ☰ → Einstellungen und Privatsphäre','→ Konto → Zu professionellem Konto wechseln','Kategorie: Musiker/in oder Band wählen','Optional: Mit Facebook-Seite verknüpfen'] }
+      ]
+    }
+  },
+  {
+    id:'s2', type:'setup', name:'Bio optimieren',
+    desc:'Name, Genre, Standort, Link — alles in 150 Zeichen',
+    apps:['Instagram','Canva'],
+    detail: {
+      sections: [
+        { label:'Bio-Vorlage', caption:'🔩 Slam/Hardcore aus Österreich\nEP kommt bald 🖤\n▸ Link: linktr.ee/rottenman' },
+        { label:'Highlights anlegen', text:'Nach ersten Stories: BTS · EP · Band · Live — als Highlight-Kategorien in deinem Profil.' }
+      ]
+    }
+  },
+  {
+    id:'s3', type:'setup', name:'Linktree einrichten',
+    desc:'Ein Link in der Bio, der zu allem führt: Spotify, Bandcamp, Booking',
+    apps:['linktr.ee'],
+    detail: {
+      sections: [
+        { label:'Auf linktr.ee — kostenlos', text:'Erstelle dort eine Seite mit folgenden Links:' },
+        { label:'Links', steps:['Spotify for Artists Profil (sobald vorhanden)','Bandcamp-Seite (für direkten Verkauf)','Booking E-Mail (mailto: Link)','YouTube / Soundcloud wenn vorhanden'] },
+        { label:'Tipp', text:'Linktree im gleichen Look wie Instagram halten — dunkler Hintergrund, rote Akzente.' }
+      ]
+    }
+  },
+  {
+    id:'s4', type:'setup', name:'Spotify for Artists einrichten',
+    desc:'Profil beanspruchen, Biografie & Bandphoto hochladen',
+    apps:['Spotify for Artists','DistroKid'],
+    detail: {
+      sections: [
+        { label:'Auf artists.spotify.com', text:'Um das Profil zu claimen muss mind. 1 Song bereits auf Spotify sein.' },
+        { label:'Distributor', text:'DistroKid empfohlen — ca. 22€/Jahr, unlimitierte Releases. Alternativ: Amuse (kostenlose Basisversion).' }
+      ]
+    }
+  },
+  {
+    id:'s5', type:'setup', name:'Bandcamp-Seite anlegen',
+    desc:'Eigene Seite für direkten EP-Verkauf und Name-your-price Downloads',
+    apps:['Bandcamp'],
+    detail: {
+      sections: [
+        { label:'Warum Bandcamp?', text:'Direktkontakt zu Fans (du bekommst ihre E-Mail). "Name your price" — Fans können mehr zahlen. Bandcamp Fridays: kein Provision-Abzug jeden ersten Freitag im Monat.' }
+      ]
+    }
+  },
+  {
+    id:'s6', type:'setup', name:'Apps installieren & testen',
+    desc:'CapCut, Canva, VSCO — alles bereit haben bevor Content gefilmt wird',
+    apps:['CapCut','Canva','VSCO'],
+    detail: {
+      sections: [
+        { label:'Muss-Apps (alle kostenlos)', steps:['CapCut — Reel-Schnitt, Textanimationen, Übergänge','Canva — Feed-Posts, Story-Templates, Lyric-Graphics','VSCO — Foto-Bearbeitung mit konsistentem Preset','Instagram — Stories direkt in-App filmen'] },
+        { label:'Optional', steps:['Adobe Lightroom Mobile — professionellere Bearbeitung','InShot — einfachere Alternative zu CapCut','Splice — gut für Musik-Sync in Videos'] }
+      ]
+    }
+  },
+  {
+    id:'s7', type:'setup', name:'Farbpalette & Ästhetik festlegen',
+    desc:'Alle Posts müssen zusammenpassen — 2–3 Farben + einen Look definieren',
+    apps:['Canva','VSCO'],
+    detail: {
+      sections: [
+        { label:'Empfehlung Slam/Hardcore', steps:['Hauptfarbe: Schwarz (#0a0a0a)','Akzent: Tiefes Rot (#8B0000 – #c0392b)','Text: Off-White (#f0f0f0) oder Grau (#888)'] },
+        { label:'Preset & Font', text:'VSCO-Preset A4 oder A6 (hoher Kontrast). Font für Lyric-Posts: "Metal Mania" (Google Fonts) oder Canva → Suche "Heavy Metal".' },
+        { label:'Wichtig', text:'Farbcodes irgendwo speichern — alle Bandmitglieder die Content machen sollen dieselben benutzen.' }
+      ]
+    }
+  }
+];
+
+const contentTasks = [
+  // WOCHE 1
+  { id:'c1', type:'post', week:'Woche 1', name:'Bandvorstellung Feed-Post',
+    desc:'Erstes Bild: die ganze Band. Kann im Proberaum sein, muss nicht perfekt aussehen.',
+    apps:['VSCO','Instagram'],
+    detail:{ sections:[
+      { label:'Bild', text:'Alle Bandmitglieder, dunkles Setting, hoher Kontrast. Smartphone reicht — aber gute Beleuchtung (kein Gegenlicht).' },
+      { label:'Caption kopieren', caption:'Wir sind Rottenman.\nSlam. Hardcore. Aus Österreich.\n\nSeit [Jahr] schreiben wir Musik, die wehtut.\nEP kommt. Bald.\n\n#rottenman #hardcore #slamband #metalband #austrianmetal #heavymetal' },
+      { label:'Postzeit', text:'Dienstag oder Donnerstag, 18:00–20:00 Uhr' }
+    ]}
+  },
+  { id:'c2', type:'reel', week:'Woche 1', name:'Reel #1 — Proberaum-Riff, roh',
+    desc:'15–20 Sek. des härtesten Riffs. Kein Intro — direkt rein.',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Filmen', steps:['Gitarre von der Seite filmen (Handy an Amp lehnen)','Originalton aus dem Verstärker — kein Nachbearbeiten nötig'] },
+      { label:'Schnitt in CapCut', steps:['Video importieren → auf 20 Sek. kürzen','Text-Overlay: "NEW EP COMING" — dicke weiße Schrift','Kein Musikfilter — Originalton ist die Stärke','Export: 1080×1920px, 30fps'] },
+      { label:'Caption', caption:'Kein Intro. Direkt rein. 🔩\n#rottenman #hardcoreriff #slamguitar #metalriff #newep' }
+    ]}
+  },
+  { id:'c3', type:'story', week:'Woche 1', name:'Story-Reihe: "Wer sind wir?"',
+    desc:'3-teilige Story-Serie: Band vorstellen, Genre erklären, Fragen-Sticker',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Aufbau', steps:['Story 1: Bandname auf schwarzem Hintergrund + Genre-Tags','Story 2: Proberaum-Foto + "Wir produzieren unsere erste EP. Self-recorded."','Story 3: Fragen-Sticker "Was erwartet ihr von uns?" — Antworten teilen'] }
+    ]}
+  },
+  // WOCHE 2
+  { id:'c4', type:'post', week:'Woche 2', name:'Gear-Post: jedes Mitglied zeigt sein Setup',
+    desc:'Carousel: Gitarren-Rig, Drumset, Bass-Setup, Vocals-Mic',
+    apps:['Canva','Instagram'],
+    detail:{ sections:[
+      { label:'Carousel-Aufbau', steps:['Slide 1: "OUR GEAR" als Titelbild','Slide 2–5: Ein Instrument pro Slide','Equipment draufschreiben (Modell, Marke)'] },
+      { label:'Caption', caption:'Damit klingt Rottenman so wie wir klingen.\n\n[Gitarre]: [Modell]\n[Bass]: [Modell]\n[Drums]: [Modell]\n\n#gearpost #metalguitar #drumsetup #metalband' }
+    ]}
+  },
+  { id:'c5', type:'reel', week:'Woche 2', name:'Reel #2 — Drum-Fill close-up',
+    desc:'Schlagzeug-Nahaufnahme: Hände, Snare, Crash. 15 Sek. pure Power.',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Perspektiven', steps:['Seitlich von der Snare','Overhead-Shot (von oben)','Fußpedal-Nahaufnahme'] },
+      { label:'CapCut-Tipp', text:'Slow-Motion auf dem härtesten Hit anwenden (0.5× Geschwindigkeit bei Blast-Beat oder Crash).' },
+      { label:'Caption', caption:'Der Drummer hat kein Zuhause. Nur das Kit. 🥁\n#drummer #metaldrums #blastbeat #drumfill' }
+    ]}
+  },
+  { id:'c6', type:'story', week:'Woche 2', name:'Poll-Story: Lieblingsband?',
+    desc:'Abstimmung zwischen 2 Bands — bringt Interaktion, zeigt eure Einflüsse',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Beispiel-Polls', steps:['"Wer ist der brutalere Einfluss?" — Dying Fetus vs. Whitechapel','"Breakdowns oder Blastbeats?"','"Was soll die EP klingen wie?" — Roh / Poliert'] },
+      { label:'Tipp', text:'Ergebnis in der nächsten Story teilen und kommentieren — zeigt dass echte Menschen hinter dem Account stecken.' }
+    ]}
+  },
+  // WOCHE 3
+  { id:'c7', type:'post', week:'Woche 3', name:'Lyric-Teaser Post',
+    desc:'Eine starke Zeile aus eurem besten Song als Text-Grafik — noch ohne Song-Titel',
+    apps:['Canva','Instagram'],
+    detail:{ sections:[
+      { label:'Design in Canva', steps:['Neues Design → Instagram-Post (1080×1080)','Hintergrund: schwarz oder dunkles Proberaum-Foto (verschwommen)','Text: 1–2 Zeilen, große Schrift, Off-White','Unten klein: "— Rottenman" in roter Farbe'] },
+      { label:'Welche Zeile?', text:'Die, die am härtesten klingt OHNE Kontext. Muss für sich alleine stehen.' },
+      { label:'Caption', caption:'Aus einem Song den ihr bald hören werdet.\n\n#rottenman #lyric #hardcore #metallyrics #newep #comingsoon' }
+    ]}
+  },
+  { id:'c8', type:'reel', week:'Woche 3', name:'Reel #3 — "New EP coming" Announcement',
+    desc:'Offiziell ankündigen dass eine EP kommt. Noch kein Datum.',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Variante A (einfach)', text:'Bandmitglieder im Proberaum. Text-Overlay erscheint: "NEW EP COMING" → "SELF RECORDED" → "2025"' },
+      { label:'Variante B (besser)', text:'Schnelle Montage aus bisherigen Clips. Musik: stärkster Moment aus eurem Song als Preview.' },
+      { label:'CapCut-Tipp', text:'"Text reveal" Animation: Text kommt von unten reingefahren.' }
+    ]}
+  },
+  // WOCHE 4
+  { id:'c9', type:'post', week:'Woche 4', name:'Atmosphäre-Bandphoto (SW-Bearbeitung)',
+    desc:'Professionell wirkendes Bandphoto — dunkle Ästhetik, Schwarz-Weiß',
+    apps:['VSCO','Lightroom Mobile','Instagram'],
+    detail:{ sections:[
+      { label:'Location-Ideen', steps:['Proberaum von vorne (Instrumente als Kulisse)','Industriegebäude, Betonwände, Brücken','Keller / Stiegenhaus mit Gegenlicht'] },
+      { label:'Bearbeitung', steps:['SW-Konvertierung + Kontrast hochziehen','Highlights dämpfen, Schatten noch dunkler','"Grain" / Körnung hinzufügen für Rohheit'] }
+    ]}
+  },
+  { id:'c10', type:'story', week:'Woche 4', name:'Countdown-Story: "EP soon"',
+    desc:'Noch kein Datum — nur Vorfreude wecken mit Countdown-Sticker',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Story', text:'Schwarzer Hintergrund, Text "EP COMING SOON" + Instagram Countdown-Sticker. Fans können auf "Erinnern" tippen und werden automatisch benachrichtigt.' }
+    ]}
+  },
+  { id:'c11', type:'action', week:'Woche 4', name:'Scene-Accounts folgen & interagieren',
+    desc:'20–30 relevante Accounts finden und aktiv kommentieren',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Wen suchen', steps:['Österreichische Metal/HC-Bands (#austrianmetal)','Internationale Slam-Bands ähnlicher Größe','Metal-Pages: @heavymusicig, @metalhammer','Lokale Venues wo ihr spielen wollt'] },
+      { label:'Wie kommentieren', text:'Echte Kommentare schreiben (min. 4 Wörter). "Geiler Breakdown auf 1:20" schlägt "🔥🔥🔥" bei weitem.' }
+    ]}
+  },
+  // WOCHE 5-6
+  { id:'c12', type:'bts', week:'Wochen 5–6 (Produktion)', name:'BTS Reel — Drum-Tracking Day',
+    desc:'Zeigt den kompletten Setup: Mikrofone aufbauen, Interface anstöpseln, ersten Take',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Was filmen', steps:['Overhead-Mikrofon wird am Kit positioniert','Laptop/Interface-Screen (DAW anzeigen)','Drummer setzt sich hin — erster Take','Waveform in der DAW als Abschluss-Shot'] },
+      { label:'Montage in CapCut', text:'4–6 Clips, je 3–5 Sek., schnell geschnitten. Text-Overlays: "Day 1. Drums." / "Tracking." / "Self-produced."' },
+      { label:'Caption', caption:'Tag 1. Wir nehmen auf.\nKein Studio. Kein Label. Nur wir.\n\nDie EP produzieren wir selbst.\n\n#selfproduced #recordingsession #metalproduction #homerecording' }
+    ]}
+  },
+  { id:'c13', type:'story', week:'Wochen 5–6 (Produktion)', name:'Story-Poll: Welcher Song zuerst?',
+    desc:'2 Arbeitstitel zur Wahl stellen — Fans fühlen sich eingebunden',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Beispiel', text:'"Song A: der schnellste" vs. "Song B: härtester Breakdown" — Ergebnis danach zeigen.' }
+    ]}
+  },
+  // WOCHE 7-8
+  { id:'c14', type:'reel', week:'Wochen 7–8 (Produktion)', name:'Reel — "Härteste Bridge" Snippet',
+    desc:'30 Sek. des intensivsten Parts ohne Kontext — Neugier erzeugen',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Aufbau', text:'Gitarren-DI im DAW + Gitarrist spielt dazu. Text-Overlay: "Track 3. Bridge. No context." Ende: schwarzer Screen "EP. 2025. 🔩"' },
+      { label:'Wichtig', text:'Keine vollständige Preview — nur 20–30 Sek., harter Schnitt weg.' }
+    ]}
+  },
+  { id:'c15', type:'post', week:'Wochen 7–8 (Produktion)', name:'Artwork-Teaser Post (Fragment)',
+    desc:'Nur ein Ausschnitt des EP-Artworks — kein voller Reveal',
+    apps:['Canva','Instagram'],
+    detail:{ sections:[
+      { label:'Was zeigen', text:'Ein Detail-Ausschnitt — z.B. nur der Helm des Ritters, oder eine Ecke mit Textur.' },
+      { label:'Caption', caption:'Ihr ahnt es.\n\n#rottenman #artworkreveal #comingsoon #metalart #epcover' }
+    ]}
+  },
+  // WOCHE 9-10
+  { id:'c16', type:'bts', week:'Wochen 9–10 (Produktion)', name:'BTS Reel — Vokal-Recording Session',
+    desc:'Scream-Recording sieht immer spektakulär aus — ehrlich und authentisch zeigen',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Was filmen', steps:['Sänger mit Mikrofon, Kopfhörer auf','Nahaufnahme Gesicht/Mikrofon während Scream','DAW-Screen mit Vocal-Waveform (sieht dramatisch aus)'] },
+      { label:'Caption', caption:'Wut. Auf Band nehmen. Wiederholen.\n\nVocals für alle 6 Songs im Kasten.\n\n#vocalrecording #screams #hardcorevocals #metalvocalist' }
+    ]}
+  },
+  { id:'c17', type:'reel', week:'Wochen 9–10 (Produktion)', name:'Reel — Mixing-Preview Clip',
+    desc:'DAW-Screen mit Waveforms, Song im Hintergrund gedämpft. "Mixing phase."',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Filmen', text:'Bildschirmaufnahme ODER Handy vor Laptop. DAW soll sichtbar sein: Spuren, Waveforms, Plugins.' },
+      { label:'Text-Overlay', text:'"Mixing. 6 Songs. Fast fertig." erscheint nach 3 Sek.' },
+      { label:'Tipp', text:'Song läuft hörbar im Hintergrund — nicht ganz leise, aber nicht der fertige Mix.' }
+    ]}
+  },
+  // WOCHE 11
+  { id:'c18', type:'post', week:'Woche 11 (Countdown)', name:'Full Artwork Reveal',
+    desc:'Das komplette EP-Cover — kein Text-Overlay, kein Rahmen. Nur das Bild.',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Wichtig', text:'Dieser Post ist einer eurer wichtigsten. Artwork spricht für sich — kein Text drauf.' },
+      { label:'Gleichzeitig ankündigen', text:'EP-Titel + Release-Datum in der Caption.' },
+      { label:'Caption', caption:'[EP-TITEL]\n\nUnsere erste EP. 6 Songs. Self-recorded & produced.\nDraußen am [DATUM].\n\nPre-Save Link in Bio. 🔩\n\n#rottenman #epart #eprelease #hardcore #slam' }
+    ]}
+  },
+  { id:'c19', type:'reel', week:'Woche 11 (Countdown)', name:'Reel — Single-Teaser 30 Sek.',
+    desc:'Stärkster Part der Single — sofort rein, harter Schnitt weg',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Aufbau', steps:['0:00 — Sofort Musik + Bild (kein schwarzer Intro-Screen)','0:00–0:25 — Beste 25 Sek. des Songs','0:25–0:30 — Schwarzer Screen: "[SINGLE-TITEL] — OUT [DATUM]"'] },
+      { label:'Qualität', text:'Das ist euer Aushängeschild — hier Aufwand investieren.' }
+    ]}
+  },
+  { id:'c20', type:'action', week:'Woche 11 (Countdown)', name:'Pre-Save auf Spotify einrichten',
+    desc:'Fans bekommen die EP automatisch in der Bibliothek sobald sie rauskommt',
+    apps:['DistroKid','Hypeddit'],
+    detail:{ sections:[
+      { label:'Ablauf', steps:['EP über DistroKid einreichen (mind. 2–3 Wochen vor Release)','DistroKid generiert automatisch einen Pre-Save-Link','Link in Linktree & Instagram-Bio eintragen','In JEDER Story bis Release den Link einbauen'] }
+    ]}
+  },
+  // WOCHE 12-13
+  { id:'c21', type:'reel', week:'Wochen 12–13 (Countdown)', name:'Reel — Single ist live',
+    desc:'Release-Day Reel — "Out now. Link in bio." Keine langen Erklärungen.',
+    apps:['CapCut','Spotify','Instagram'],
+    detail:{ sections:[
+      { label:'Dreifach-Schlag am Release-Day', steps:['Feed-Post mit Artwork','Story mit Link-Sticker zu Spotify','Reel mit Song-Clip'] },
+      { label:'Tipp', text:'Alle 3 am selben Tag posten → maximaler Algorithmus-Push.' }
+    ]}
+  },
+  { id:'c22', type:'action', week:'Wochen 12–13 (Countdown)', name:'Befreundete Bands um Repost bitten',
+    desc:'Persönlich anschreiben — nicht als Massenmail, individuell',
+    apps:['Instagram DM'],
+    detail:{ sections:[
+      { label:'DM-Vorlage', caption:'Hey [Bandname], wir haben gerade unsere erste Single rausgebracht. Wäre geil wenn ihr sie in eurer Story teilt — wir revancieren uns natürlich bei eurem nächsten Release. 🤘 [Link]' },
+      { label:'Wichtig', text:'Nur Bands anschreiben zu denen ihr eine echte Verbindung habt.' }
+    ]}
+  },
+  // WOCHE 14
+  { id:'c23', type:'story', week:'Woche 14 (Countdown)', name:'Tägliche Countdown-Stories (7 Tage)',
+    desc:'Jeden Tag eine Story: "7", "6", "5"... bis Release. Simpel aber wirkungsvoll.',
+    apps:['Canva','Instagram'],
+    detail:{ sections:[
+      { label:'Design (täglich gleich)', steps:['Schwarzer Hintergrund','Große Zahl (7, 6, 5...)','Darunter: "[EP-TITEL] — [DATUM]"','Instagram Countdown-Sticker'] },
+      { label:'Optional', text:'Zu jedem Countdown-Tag einen anderen Song-Snippet aus der EP anhängen.' }
+    ]}
+  },
+  { id:'c24', type:'post', week:'Woche 14 (Countdown)', name:'Tracklist-Post',
+    desc:'Alle 6 Song-Titel + EP-Name — designt, nicht einfach Text',
+    apps:['Canva','Instagram'],
+    detail:{ sections:[
+      { label:'Design', steps:['EP-Name oben, groß','01. / 02. / 03. mit Song-Titeln','Release-Datum unten','Dunkles Design, Bandfarben'] },
+      { label:'Caption', caption:'6 Songs. [X] Minuten. Kein Filler.\n\n[EP-TITEL] — draußen am [DATUM]\n\n#rottenman #tracklist #newepalert #hardcoreep' }
+    ]}
+  },
+  // RELEASE
+  { id:'c25', type:'reel', week:'Release-Woche (Wo. 15)', name:'Release-Day Reel — euer bisher bestes',
+    desc:'60 Sek. Montage: Artwork-Animation, Bandfotos, Song-Highlights — alles drin',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Struktur (60 Sek.)', steps:['0:00–0:05 — Schwarzer Screen, EP-Titel erscheint','0:05–0:15 — Artwork in Bewegung (Ken Burns Zoom)','0:15–0:40 — Schnitte: Bandfotos + Proberaum + BTS-Clips','0:40–0:55 — Intensivster Song-Moment','0:55–1:00 — "Out now. Link in bio."'] },
+      { label:'CapCut-Tipp', text:'"Auto-Beat" Funktion nutzt automatisch den Rhythmus für Schnitte.' }
+    ]}
+  },
+  { id:'c26', type:'post', week:'Release-Woche (Wo. 15)', name:'Release-Statement Post',
+    desc:'Was euch die EP bedeutet — persönlich geschrieben, nicht PR-mäßig',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Caption', caption:'Sie ist draußen.\n\n[EP-TITEL] war [X Monate] in Arbeit. Wir haben jeden Song selbst geschrieben, selbst aufgenommen, selbst produziert.\n\nKein Budget. Kein Label. Nur die Band.\n\nDanke an alle die schon dabei waren. Hört sie euch an — Link in Bio.\n\n🔩 Rottenman' }
+    ]}
+  },
+  { id:'c27', type:'story', week:'Release-Woche (Wo. 15)', name:'Fan-Reaktionen sammeln & reposten',
+    desc:'Stories öffnen — jede Antwort in Stories teilen',
+    apps:['Instagram'],
+    detail:{ sections:[
+      { label:'Story schalten', text:'"Was ist euer Lieblingstrack? ↓" — Fragen-Sticker. Jeden Repost teilen.' },
+      { label:'Wichtig', text:'Auf ALLE DMs und Kommentare in den ersten 48h antworten — Instagram-Algorithmus liebt das.' }
+    ]}
+  },
+  { id:'c28', type:'reel', week:'Wochen 16–20 (Nachbrenner)', name:'Song-by-Song Reel-Serie',
+    desc:'Pro Woche 1 Song beleuchten. 6 Songs = 6 Wochen Content.',
+    apps:['CapCut','Instagram'],
+    detail:{ sections:[
+      { label:'Varianten pro Song', steps:['A — Behind the Lyrics: Was steckt hinter dem Text?','B — Riff-Breakdown: Gitarrist erklärt das Hauptriff langsam','C — Entstehungsgeschichte: Wie wurde der Song geschrieben?','D — Drum-Analyse: Warum dieser Beat in diesem Part?'] },
+      { label:'Format', text:'30–45 Sek., gesprochen zu Kamera ODER Text-Overlay auf Proberaum-Footage.' }
+    ]}
+  },
+  { id:'c29', type:'action', week:'Wochen 16–20 (Nachbrenner)', name:'Erste Konzert-Buchung angehen',
+    desc:'Mit EP in der Hand Venues anschreiben — der Social-Auftritt ist das Bewerbungsschreiben',
+    apps:['E-Mail','Instagram DM'],
+    detail:{ sections:[
+      { label:'Booking-Mail', caption:'Betreff: Booking-Anfrage — Rottenman (Slam/Hardcore, AT)\n\nHallo [Venue-Name],\n\nwir sind Rottenman, eine Slam/Hardcore-Band aus [Ort]. Wir haben gerade unsere erste EP veröffentlicht und suchen Support-Slots oder kleine Headline-Shows.\n\nEP: [Link]\nInstagram: @rottenman\nSetlength: ca. [X] Minuten\n\nKönnen wir etwas arrangieren?\n\n[Name] für Rottenman' }
+    ]}
+  }
+];
+
+const tools = [
+  { cat:'Video & Schnitt', items:[
+    { icon:'✂️', name:'CapCut', cost:'KOSTENLOS', costClass:'cost-free', desc:'Reel-Schnitt, Text-Animationen, Auto-Beat Schnitt, Slow-Motion. Wichtigste App für euren Content.' },
+    { icon:'🎬', name:'InShot', cost:'KOSTENLOS (Ads)', costClass:'cost-free', desc:'Einfachere Alternative zu CapCut. Gut für schnelle Story-Videos.' },
+    { icon:'🎵', name:'Splice', cost:'KOSTENLOS (Basic)', costClass:'cost-free', desc:'Schneidet Videos automatisch auf den Beat — ideal für Musik-Sync.' }
+  ]},
+  { cat:'Design & Grafik', items:[
+    { icon:'🎨', name:'Canva', cost:'KOSTENLOS (Pro optional)', costClass:'cost-free', desc:'Feed-Posts, Lyric-Grafiken, Story-Templates, Tracklist-Design.' },
+    { icon:'📐', name:'Adobe Express', cost:'KOSTENLOS', costClass:'cost-free', desc:'Alternative zu Canva, mehr Freiheit. Gut für Logo-Varianten.' }
+  ]},
+  { cat:'Foto-Bearbeitung', items:[
+    { icon:'📷', name:'VSCO', cost:'KOSTENLOS', costClass:'cost-free', desc:'Einheitliche Ästhetik mit Presets. Empfehlung: A4 oder A6 für Metal-Look.' },
+    { icon:'🔆', name:'Lightroom Mobile', cost:'KOSTENLOS', costClass:'cost-free', desc:'Professionellste Foto-Bearbeitung. Für Bandfotos die Profi-Look haben sollen.' }
+  ]},
+  { cat:'Musik-Distribution', items:[
+    { icon:'💿', name:'DistroKid', cost:'~22€/Jahr', costClass:'cost-paid', desc:'Unlimitierte Releases auf Spotify, Apple Music usw. Generiert Pre-Save Links. Empfehlung #1.' },
+    { icon:'🎵', name:'Amuse', cost:'KOSTENLOS (Basic)', costClass:'cost-free', desc:'Kostenlose Alternative. Für den Start ausreichend.' },
+    { icon:'🏕️', name:'Bandcamp', cost:'KOSTENLOS (15% Provision)', costClass:'cost-free', desc:'Direktverkauf, Fan-E-Mails sammeln, Name-Your-Price. Pflicht.' }
+  ]},
+  { cat:'Links & Profile', items:[
+    { icon:'🔗', name:'Linktree', cost:'KOSTENLOS', costClass:'cost-free', desc:'Ein Link in der Bio der zu allem führt.' },
+    { icon:'📊', name:'Spotify for Artists', cost:'KOSTENLOS', costClass:'cost-free', desc:'Profil-Management, Stream-Statistiken, Playlist-Pitching.' },
+    { icon:'🎯', name:'Hypeddit', cost:'KOSTENLOS (Basic)', costClass:'cost-free', desc:'Pre-Save Kampagnen, Fan Gates (Follower-for-Download).' }
+  ]}
+];
+
+// ═══════════ STATE ═══════════
+const KEY = 'rottenman_pwa_v1';
+let state = {};
+try { const s = localStorage.getItem(KEY); if(s) state = JSON.parse(s); } catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+// ═══════════ RENDER ═══════════
+
+function buildDetail(detail) {
+  if(!detail || !detail.sections) return '';
+  let html = '';
+  detail.sections.forEach(sec => {
+    if(sec.label) html += `<div class="detail-section-label">${sec.label}</div>`;
+    if(sec.text) html += `<p>${sec.text}</p>`;
+    if(sec.steps) {
+      html += '<ul class="step-list">';
+      sec.steps.forEach(s => html += `<li>${s}</li>`);
+      html += '</ul>';
+    }
+    if(sec.caption) {
+      const escaped = sec.caption.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      html += `<div class="caption-box"><button class="copy-btn" onclick="copyCaption(this, event)">Kopieren</button>${escaped}</div>`;
+    }
+  });
+  return html;
+}
+
+function buildTask(t) {
+  const done = state[t.id] ? ' done' : '';
+  const chips = (t.apps||[]).map(a => `<span class="app-tag">${a}</span>`).join('');
+  const detailHtml = buildDetail(t.detail);
+  const hasDetail = !!detailHtml;
+
+  return `<div class="task-card${done}" id="task-${t.id}" data-type="${t.type||''}">
+    <div class="task-main" onclick="toggleTask('${t.id}')">
+      <div class="check-circle"><span class="check-icon">✓</span></div>
+      <div class="task-content">
+        <div class="task-top-row">
+          <span class="task-name">${t.name}</span>
+          ${t.type && t.type!=='action' ? `<span class="type-badge badge-${t.type}">${t.type.toUpperCase()}</span>` : ''}
+          ${t.type==='action' ? `<span class="type-badge badge-action">AKTION</span>` : ''}
+        </div>
+        <div class="task-desc">${t.desc}</div>
+        <div class="app-tags">${chips}</div>
+      </div>
+    </div>
+    ${hasDetail ? `
+    <button class="expand-btn" onclick="toggleDetail('${t.id}', this)">
+      <span class="expand-arrow">▶</span> Details anzeigen
+    </button>
+    <div class="detail-panel" id="detail-${t.id}">${detailHtml}</div>` : ''}
+  </div>`;
+}
+
+function buildWeekDivider(label) {
+  return `<div class="week-divider"><div class="week-divider-line"></div><span class="week-divider-label">${label}</span><div class="week-divider-line"></div></div>`;
+}
+
+function renderSetup() {
+  const el = document.getElementById('tasks-setup');
+  el.innerHTML = setupTasks.map(t => buildTask(t)).join('');
+}
+
+function renderContent() {
+  const el = document.getElementById('tasks-content');
+  let html = '';
+  let lastWeek = '';
+  contentTasks.forEach(t => {
+    if(t.week !== lastWeek) {
+      html += buildWeekDivider(t.week);
+      lastWeek = t.week;
+    }
+    html += buildTask(t);
+  });
+  el.innerHTML = html;
+}
+
+function renderTools() {
+  const el = document.getElementById('tools-list');
+  let html = '';
+  tools.forEach(cat => {
+    html += `<div class="tools-section-label">${cat.cat}</div>`;
+    cat.items.forEach(t => {
+      html += `<div class="tool-card">
+        <div class="tool-icon-wrap">${t.icon}</div>
+        <div class="tool-info">
+          <div class="tool-name">${t.name}</div>
+          <div class="tool-cost ${t.costClass}">${t.cost}</div>
+          <div class="tool-desc">${t.desc}</div>
+        </div>
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+// ═══════════ INTERACTIONS ═══════════
+
+function toggleTask(id) {
+  const card = document.getElementById('task-' + id);
+  card.classList.toggle('done');
+  card.classList.add('just-checked');
+  setTimeout(() => card.classList.remove('just-checked'), 300);
+  state[id] = card.classList.contains('done');
+  save();
+  updateProgress();
+  if(navigator.vibrate) navigator.vibrate(8);
+}
+
+function toggleDetail(id, btn) {
+  const panel = document.getElementById('detail-' + id);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open');
+  btn.classList.toggle('open');
+  btn.querySelector('.expand-arrow').style.transform = isOpen ? '' : 'rotate(90deg)';
+  btn.innerHTML = btn.innerHTML.replace(
+    isOpen ? 'Details ausblenden' : 'Details anzeigen',
+    isOpen ? 'Details anzeigen' : 'Details ausblenden'
+  );
+}
+
+function copyCaption(btn, e) {
+  e.stopPropagation();
+  const box = btn.parentElement;
+  const text = box.textContent.replace('Kopieren','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Kopiert';
+    setTimeout(() => btn.textContent = 'Kopieren', 2000);
+  }).catch(() => {
+    btn.textContent = 'Kopieren';
+  });
+}
+
+function filterContent(btn, type) {
+  document.querySelectorAll('#filter-row .filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#tasks-content .task-card').forEach(card => {
+    const show = type === 'all' || card.dataset.type === type;
+    card.style.display = show ? '' : 'none';
+  });
+  const dividers = document.querySelectorAll('#tasks-content .week-divider');
+  dividers.forEach(div => {
+    let next = div.nextElementSibling;
+    let hasVisible = false;
+    while(next && !next.classList.contains('week-divider')) {
+      if(next.style.display !== 'none') hasVisible = true;
+      next = next.nextElementSibling;
+    }
+    div.style.display = hasVisible ? '' : 'none';
+  });
+}
+
+function updateProgress() {
+  const allIds = [...setupTasks, ...contentTasks].map(t => t.id);
+  const total = allIds.length;
+  const done = allIds.filter(id => state[id]).length;
+  document.getElementById('prog-num').textContent = done + '/' + total;
+  document.getElementById('prog-fill').style.width = (total > 0 ? done/total*100 : 0).toFixed(1) + '%';
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('scroll-area').scrollTop = 0;
+  if(navigator.vibrate) navigator.vibrate(6);
+}
+
+function dismissBanner() {
+  document.getElementById('install-banner').style.display = 'none';
+  localStorage.setItem('banner_dismissed', '1');
+}
+
+// ═══════════ INIT ═══════════
+
+renderSetup();
+renderContent();
+renderTools();
+updateProgress();
+
+// Show install banner on iOS Safari (not standalone)
+const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+const isStandalone = window.navigator.standalone;
+const bannerDismissed = localStorage.getItem('banner_dismissed');
+if(isIOS && !isStandalone && !bannerDismissed) {
+  document.getElementById('install-banner').classList.add('visible');
+}
+
+// Service Worker
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
